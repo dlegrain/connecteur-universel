@@ -1,5 +1,6 @@
 /**
- * Le serveur MCP : quatre outils génériques en lecture seule sur les fichiers de donnees/.
+ * Le serveur MCP : quatre outils génériques en lecture seule sur les fichiers de donnees/,
+ * et le widget qui affiche leurs réponses dans Claude (couleurs et logo : dossier theme/).
  * Nom, description et règles viennent de connecteur.md. Sans état : une instance par requête HTTP.
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -9,6 +10,7 @@ import { registerChercher } from './tools/chercher.js'
 import { registerFiltrerTableau } from './tools/filtrer-tableau.js'
 import { registerLire } from './tools/lire.js'
 import { registerSommaire } from './tools/sommaire.js'
+import { registerWidget } from './tools/widget.js'
 
 export const SERVER_VERSION = '1.0.0'
 export const TOOLS = ['sommaire', 'chercher', 'lire', 'filtrer_tableau']
@@ -41,5 +43,6 @@ export function buildServer(): McpServer {
   registerChercher(server)
   registerLire(server)
   registerFiltrerTableau(server)
+  registerWidget(server)
   return server
 }

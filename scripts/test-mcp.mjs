@@ -1,7 +1,7 @@
 /**
  * Test réel du connecteur avec le client officiel du SDK MCP. Le serveur doit tourner (npm run dev).
  *   node scripts/test-mcp.mjs [http://localhost:4720/mcp] [--full] [--sans-ajout]
- * Vérifie chaque outil sur le jeu d'exemple, puis (sauf --sans-ajout) ajoute des fichiers dans donnees/
+ * Vérifie chaque outil sur le jeu d'exemple et le widget (test-widget.mjs), puis (sauf --sans-ajout) ajoute des fichiers dans donnees/
  * (un .md, un CSV en Windows-1252, un .xlsx mal structuré), relance le build et vérifie qu'ils sont
  * pris sans toucher au code, avant de les retirer.
  */
@@ -9,6 +9,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { CAS } from './test-cas.mjs'
 import { testerAjouts } from './test-ajouts.mjs'
+import { testerWidget } from './test-widget.mjs'
 
 const url = process.argv.find((a) => a.startsWith('http')) ?? 'http://localhost:4720/mcp'
 const full = process.argv.includes('--full')
@@ -52,6 +53,7 @@ const names = tools.map((t) => t.name).sort()
 check('4 outils listés', names.join(',') === 'chercher,filtrer_tableau,lire,sommaire', names.join(', '))
 for (const t of tools) check(`description ${t.name}`, (t.description ?? '').length > 150 && t.annotations?.readOnlyHint === true)
 check('filtrer_tableau décrit les tableaux et colonnes', /achats_2025_eur/.test(tools.find((t) => t.name === 'filtrer_tableau').description))
+await testerWidget(client, check)
 await client.close()
 
 for (const [name, args, ok, attendErreur = false] of CAS) {

@@ -1,8 +1,9 @@
 # Réglages de Netlify : rien à remplir dans l'interface, tout est ici.
 # À chaque modification poussée sur GitHub, Netlify relance la commande de build :
-# elle relit le dossier donnees/ et connecteur.md, puis embarque tout dans le connecteur.
+# elle relit le dossier donnees/ et connecteur.md, puis embarque tout dans le connecteur,
+# et fabrique le widget (l'affichage des réponses dans Claude) aux couleurs du dossier theme/.
 [build]
-  command = "node scripts/generer-contenu.mjs"
+  command = "node scripts/generer-contenu.mjs && node scripts/generer-widget.mjs"
   publish = "public"
 
 [build.environment]

@@ -7,6 +7,11 @@ et cite le fichier et la ligne d'où vient chaque information.
 Pas de base de données, pas de clé, rien à installer : vos informations sont de simples fichiers posés dans le
 dossier `donnees`. Vous les remplacez par les vôtres, Netlify met le connecteur en ligne, et Claude l'interroge.
 
+Dans Claude, les réponses du connecteur s'affichent aussi dans un **widget** : un encadré mis en forme dans la
+conversation (les fichiers en cartes, les extraits trouvés, les tableaux et leurs totaux, les documents), à vos
+couleurs et avec votre logo. Le modèle est livré **aux couleurs de l'ABCAL** pour la masterclass Claude du
+7 décembre 2026 : voir « Personnaliser le widget ».
+
 Les fichiers fournis sont un **exemple fictif** (Exemplia SA, une société inventée) : remplacez-les.
 
 ## Ce qu'il vous faut
@@ -140,6 +145,52 @@ glissez vos fichiers, puis **Commit changes**. Netlify republie en une minute en
 >
 > [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/dlegrain/connecteur-universel)
 
+## Personnaliser le widget (couleurs, logo)
+
+Tout se règle dans le dossier `theme`, rien d'autre à toucher :
+
+- `theme/theme.json` : les couleurs et les textes du widget ;
+- `theme/logo.png` : le logo affiché en haut à gauche (png, jpg, svg ou webp, 500 Ko au plus).
+
+Les réglages de `theme.json` :
+
+| Réglage | Ce que c'est | Valeur livrée (ABCAL) |
+| --- | --- | --- |
+| `couleur_principale` | en-têtes de tableaux, boutons, chiffres clés | `#223F93` (bleu ABCAL) |
+| `couleur_secondaire` | le surtitre, le filet sous l'en-tête, les tableaux dans le sommaire | `#F19108` (orange ABCAL) |
+| `couleur_titres` | le nom du connecteur et les titres | `#003366` |
+| `couleur_texte` | le texte courant | `#333333` |
+| `police` | la police, puis des polices de secours | `'Open Sans', 'Segoe UI', …` |
+| `logo` | le nom du fichier logo dans le dossier `theme` | `logo.png` |
+| `texte_logo` | le texte de remplacement du logo ; sans logo, il s'affiche dans une pastille | `ABCAL` |
+| `surtitre` | la petite ligne au-dessus du nom | `ABCAL · Masterclass Claude` |
+| `nom_affiche` | le nom affiché ; vide = le nom de `connecteur.md` | (vide) |
+| `pied` et `lien_pied` | la mention en bas à droite et son lien | `Modèle conçu par Diederick Legrain · AI Shift` |
+
+Les couleurs s'écrivent `#RRGGBB`. Si une couleur claire rend un texte peu lisible (un jaune, par exemple), le widget
+l'assombrit tout seul là où elle sert de texte, et écrit en noir sur un fond clair. Une valeur mal écrite n'arrête
+rien : le widget prend la valeur par défaut et le journal de déploiement de Netlify le signale (ligne `! theme`).
+
+**Le plus simple : demandez à Claude Code** (voir « Modifier votre connecteur ensuite »), en joignant votre logo :
+
+```
+Mets le widget aux couleurs de mon entreprise : couleur principale #0B5FA5, couleur secondaire #F4A300,
+surtitre "Mon entreprise · Achats". Remplace le logo par le fichier joint (dans le dossier theme).
+```
+
+**À la main, sur GitHub** : ouvrez `theme/theme.json`, crayon, changez les valeurs entre guillemets, **Commit
+changes**. Pour le logo : dans le dossier `theme`, **Add file** › **Upload files**, déposez votre fichier en le
+nommant `logo.png` (il remplace l'ancien), ou écrivez son nom dans `"logo"`.
+
+Netlify republie en une minute environ. Le widget change d'adresse à chaque nouvelle charte, pour que Claude ne
+réaffiche pas l'ancienne : si les anciennes couleurs restent visibles, ouvrez une **nouvelle conversation**. Le texte
+que lit Claude ne change pas : le widget s'ajoute à la réponse, il ne la remplace pas. Il ne charge rien d'Internet
+et n'a besoin d'aucune clé ; c'est pourquoi la police n'est pas téléchargée : choisissez une police courante (ou
+gardez une police de secours en fin de liste).
+
+Le logo de l'ABCAL fourni dans `theme/logo.png` est le logo officiel publié sur abcal.org (repris tel quel, sans
+retouche, du connecteur ABCAL d'AI Shift). Il sert à la masterclass : remplacez-le par le vôtre.
+
 ## Attention : le connecteur est public pour qui connaît son adresse
 
 Il n'est pas indexé par Google (c'est réglé), et votre dépôt GitHub peut être privé, mais **toute personne qui
@@ -200,6 +251,10 @@ un accès à protéger), l'étape suivante est une vraie base de données, par e
   `lire` (fichier, section, depuis_ligne, nombre_lignes), `filtrer_tableau` (fichier, filtres, colonnes, tri,
   limite, agregats, grouper_par).
 - `src/lib/` : lecture des CSV, du Markdown, du JSON et des feuilles Excel, recherche, calculs.
+- `src/widget/` : le widget (MCP Apps), une page HTML que Claude affiche dans le chat. `src/lib/vues.ts` décrit ce
+  que chaque outil lui envoie (`structuredContent`), `src/tools/widget.ts` le déclare (`ui://connecteur/…`).
+- `scripts/generer-widget.mjs` : lancé au déploiement après le script suivant. Il lit `theme/`, compile
+  `src/widget/` en une page autonome (couleurs et logo dedans) et l'embarque dans le connecteur.
 - `scripts/generer-contenu.mjs` : lancé par Netlify à chaque déploiement. Il relit `connecteur.md` et tout le
   dossier `donnees` (Excel compris) et les embarque dans le connecteur. Ajouter un fichier ne demande aucun code.
 - Sur un ordinateur : `npm install`, `npm run dev` (http://localhost:4720), puis

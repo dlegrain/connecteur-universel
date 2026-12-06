@@ -1,12 +1,15 @@
 /** Outil `chercher` : recherche plein texte dans tous les fichiers, avec le fichier et le repère de chaque extrait. */
+import { registerAppTool } from '@modelcontextprotocol/ext-apps/server'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { FICHIERS, MIS_A_JOUR } from '../lib/contenu.js'
-import { errorText, pied, text } from '../lib/format.js'
+import { errorText, pied } from '../lib/format.js'
 import { paragraphes } from '../lib/markdown.js'
 import { extrait, noter, norm, racines } from '../lib/texte.js'
 import { trouver } from '../lib/trouver.js'
 import type { Fichier } from '../lib/types.js'
+import type { PassageVue } from '../lib/vues.js'
+import { AVEC_WIDGET, avecVue } from './widget.js'
 
 interface Passage {
   fichier: string
@@ -37,7 +40,8 @@ function passages(f: Fichier): Passage[] {
 }
 
 export function registerChercher(server: McpServer) {
-  server.registerTool(
+  registerAppTool(
+    server,
     'chercher',
     {
       title: 'Chercher dans les fichiers',
@@ -49,6 +53,7 @@ export function registerChercher(server: McpServer) {
         nombre: z.number().int().min(1).max(25).default(8).describe("Nombre maximum d'extraits"),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
+      _meta: AVEC_WIDGET,
     },
     async ({ requete, fichier, nombre }) => {
       const rs = racines(requete)
@@ -64,9 +69,11 @@ export function registerChercher(server: McpServer) {
         .flatMap(passages)
         .map((p) => ({ p, n: noter(norm(p.titre), norm(p.texte), rs, rn) }))
         .filter((x) => x.n.trouves > 0)
+      const vue = { vue: 'chercher' as const, requete, mots: rs, total: 0, partiel: false, passages: [] as PassageVue[] }
       if (!notes.length) {
-        return text(
+        return avecVue(
           `Aucun passage ne contient « ${requete} » dans les fichiers du connecteur. L'information n'y figure probablement pas : dis-le à l'utilisateur, sans la compléter de mémoire. (On peut aussi réessayer avec un synonyme.)\n\n${pied(MIS_A_JOUR)}`,
+          vue,
         )
       }
       const maxT = Math.max(...notes.map((x) => x.n.trouves))
@@ -75,11 +82,11 @@ export function registerChercher(server: McpServer) {
         .sort((a, b) => b.n.trouves - a.n.trouves || b.n.score - a.n.score)
       const affiches = retenus.slice(0, nombre)
       const partiel = maxT < rs.length ? `\nAucun passage ne contient tous les mots de la recherche : résultats partiels, à vérifier.` : ''
-      const corps = affiches
-        .map(({ p }) => `- **${p.fichier}**, ${p.repere}\n   ${extrait(p.affichage, rs, 480)}`)
-        .join('\n')
-      return text(
+      const vus = affiches.map(({ p }) => ({ fichier: p.fichier, repere: p.repere, extrait: extrait(p.affichage, rs, 480) }))
+      const corps = vus.map((p) => `- **${p.fichier}**, ${p.repere}\n   ${p.extrait}`).join('\n')
+      return avecVue(
         `# ${retenus.length} passage(s) pour « ${requete} »${retenus.length > affiches.length ? ` (${affiches.length} affichés)` : ''}${partiel}\n\n${corps}\n\nPour le passage complet : lire (fichier et section, ou lignes).\n${pied(MIS_A_JOUR)}`,
+        { ...vue, total: retenus.length, partiel: maxT < rs.length, passages: vus },
       )
     },
   )

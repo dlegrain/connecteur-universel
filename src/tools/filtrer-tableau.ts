@@ -1,11 +1,14 @@
 /** Outil `filtrer_tableau` : filtres, tri, limite et agrégats (compte, somme, moyenne, min, max) sur un tableau. */
+import { registerAppTool } from '@modelcontextprotocol/ext-apps/server'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { MIS_A_JOUR, TABLEAUX } from '../lib/contenu.js'
-import { errorText, pied, text } from '../lib/format.js'
+import { errorText, pied } from '../lib/format.js'
 import { colonne, garde, trier, type Filtre } from '../lib/tableau.js'
 import { trouver } from '../lib/trouver.js'
-import { lignesMd, resumeAgregats } from './filtrer-rendu.js'
+import type { VuePropre, VueTableau } from '../lib/vues.js'
+import { grille, lignesMd, resumeAgregats } from './filtrer-rendu.js'
+import { AVEC_WIDGET, avecVue } from './widget.js'
 
 const OPERATEURS = ['=', '!=', 'contient', 'ne_contient_pas', '>', '<', '>=', '<='] as const
 const FONCTIONS = ['compte', 'somme', 'moyenne', 'min', 'max'] as const
@@ -19,7 +22,8 @@ function description(): string {
 }
 
 export function registerFiltrerTableau(server: McpServer) {
-  server.registerTool(
+  registerAppTool(
+    server,
     'filtrer_tableau',
     {
       title: 'Filtrer et calculer sur un tableau',
@@ -45,6 +49,7 @@ export function registerFiltrerTableau(server: McpServer) {
         grouper_par: z.string().optional().describe('Calcule les agrégats pour chaque valeur de cette colonne'),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
+      _meta: AVEC_WIDGET,
     },
     async ({ fichier, filtres, colonnes, tri, limite, agregats, grouper_par }) => {
       const r = trouver(fichier, TABLEAUX)
@@ -73,21 +78,27 @@ export function registerFiltrerTableau(server: McpServer) {
       const tete = `Tableau **${t.chemin}** : ${lignes.length} ligne(s) sur ${t.lignes.length}${conditions}.`
       const alerte = t.avertissement ? `\n⚠ ${t.avertissement}` : ''
       const parties = [tete + alerte]
+      const vue: VuePropre<VueTableau> = { vue: 'tableau', fichier: t.chemin, resume: `${lignes.length} ligne${lignes.length > 1 ? 's' : ''} sur ${t.lignes.length}${conditions}.`, avertissement: t.avertissement }
 
       if (agregats?.length || grouper_par) {
         const res = resumeAgregats(t, lignes, agregats ?? [{ fonction: 'compte' }], grouper_par, limite)
         if ('erreur' in res) return inconnue(res.erreur)
         parties.push(res.texte)
-        if (lignes.length && lignes.length <= 10) parties.push(`Les lignes concernées :\n\n${lignesMd(t, lignes, indexes)}`)
+        Object.assign(vue, { chiffres: res.chiffres, groupes: res.groupes, notes: res.notes })
+        if (lignes.length && lignes.length <= 10) {
+          parties.push(`Les lignes concernées :\n\n${lignesMd(t, lignes, indexes)}`)
+          vue.lignes = { ...grille(t, lignes, indexes), reste: 0 }
+        }
       } else if (lignes.length) {
         const vues = lignes.slice(0, limite)
         const reste = lignes.length - vues.length
         parties.push(lignesMd(t, vues, indexes) + (reste ? `\n\n${reste} autre(s) ligne(s) non affichée(s) : augmenter limite, ou demander un agrégat.` : ''))
+        vue.lignes = { ...grille(t, vues, indexes), reste }
       } else {
         parties.push("Aucune ligne ne correspond : l'information n'est pas dans ce tableau (vérifier l'orthographe de la valeur, ou utiliser « contient »).")
       }
       parties.push(pied(MIS_A_JOUR))
-      return text(parties.join('\n\n'))
+      return avecVue(parties.join('\n\n'), vue)
     },
   )
 }
