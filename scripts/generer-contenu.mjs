@@ -87,6 +87,22 @@ const connecteur = existsSync(connecteurPath) ? decoder(readFileSync(connecteurP
 mkdirSync(join(RACINE, 'src', 'generated'), { recursive: true })
 writeFileSync(SORTIE, JSON.stringify({ genere_le: new Date().toISOString(), connecteur, fichiers, ignores }))
 
+// Lien vers le dossier donnees du dépôt du participant : Netlify fournit REPOSITORY_URL (et BRANCH) au build.
+// Hors Netlify (essai local), la page retombe sur le dépôt modèle.
+function lienDepot() {
+  const brut = (process.env.REPOSITORY_URL || '').trim()
+  const ssh = brut.match(/^git@github\.com:(.+?)(?:\.git)?\/?$/)
+  const https = brut.match(/^https:\/\/(?:[^@/]+@)?github\.com\/(.+?)(?:\.git)?\/?$/)
+  const chemin = ssh?.[1] ?? https?.[1]
+  if (!chemin) return { depot: false, url: 'https://github.com/dlegrain/connecteur-universel/tree/main/donnees' }
+  const branche = (process.env.BRANCH || 'main').trim() || 'main'
+  return { depot: true, url: `https://github.com/${chemin}/tree/${branche.split('/').map(encodeURIComponent).join('/')}/donnees` }
+}
+const lien = lienDepot()
+mkdirSync(join(RACINE, 'public'), { recursive: true })
+writeFileSync(join(RACINE, 'public', 'depot.json'), JSON.stringify(lien))
+
+console.log(`Dossier donnees sur GitHub : ${lien.url}${lien.depot ? '' : ' (dépôt modèle)'}`)
 console.log(`Connecteur : ${fichiers.length} fichier(s) embarqué(s) depuis donnees/`)
 for (const f of fichiers) {
   const feuilles = f.feuilles ? ` : ${f.feuilles.map((x) => x.nom).join(', ')}` : ''

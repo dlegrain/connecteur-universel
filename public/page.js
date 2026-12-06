@@ -25,6 +25,16 @@ function element(tag, classe, texte) {
   return el
 }
 
+// Lien vers le dossier donnees du dépôt du participant (écrit au build par generer-contenu.mjs).
+fetch('/depot.json')
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error('absent'))))
+  .then((d) => {
+    if (typeof d.url !== 'string' || !d.url.startsWith('https://github.com/')) return
+    document.getElementById('depot').href = d.url
+    document.getElementById('depot-note').textContent = d.depot ? 'S\u2019ouvre dans un nouvel onglet. Connectez-vous à GitHub si on vous le demande.' : '(dépôt modèle)'
+  })
+  .catch(() => {})
+
 fetch('/mcp', { headers: { accept: 'application/json' } })
   .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
   .then((fiche) => {
