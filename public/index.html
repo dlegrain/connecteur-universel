@@ -49,7 +49,17 @@
       <p class="etat" id="depot-note">(dépôt modèle)</p>
     </div>
 
-    <h3 class="sous">Ajouter ou remplacer vos documents</h3>
+    <h3 class="sous">Le plus simple : demandez à Claude Code</h3>
+    <ol class="etapes">
+      <li>Allez sur <strong>claude.ai/code</strong> (inclus dans Claude Pro). La première fois, connectez GitHub et autorisez l'app Claude <strong>sur votre seule copie</strong>.</li>
+      <li>Choisissez votre dépôt et l'environnement <strong>Default</strong>.</li>
+      <li>Demandez en français, par exemple : <strong>« Ajoute le fichier joint dans le dossier donnees. »</strong> Pour joindre un fichier : <strong>+</strong> puis <strong>Ajouter des fichiers</strong>.</li>
+      <li>Demandez <strong>« Créer une PR »</strong>.</li>
+      <li>Sur GitHub, cliquez sur <strong>Merge pull request</strong>, puis confirmez.</li>
+      <li><strong>Attendez 30 secondes</strong> environ : Netlify remet le connecteur à jour.</li>
+    </ol>
+
+    <h3 class="sous">Plan B : ajouter ou remplacer vos documents à la main</h3>
     <ol class="etapes">
       <li><strong>Ouvrez le dossier <code>donnees</code></strong> de votre dépôt GitHub (le bouton ci-dessus).</li>
       <li>Cliquez sur <strong>Add file</strong>, puis <strong>Upload files</strong>.</li>
@@ -67,7 +77,7 @@
       <li><strong>Copiez l'adresse</strong> ci-dessus.</li>
       <li>Dans Claude, ouvrez <strong>Paramètres</strong> (ou <strong>Personnaliser</strong>), puis <strong>Connecteurs</strong>.</li>
       <li>Cliquez sur <strong>Ajouter un connecteur personnalisé</strong>. Donnez-lui un nom, collez l'adresse, validez (aucune connexion à fournir).</li>
-      <li>Dans une conversation, bouton <strong>+</strong> en bas à gauche, <strong>Connecteurs</strong> : vérifiez que le vôtre est activé. Posez votre question.</li>
+      <li>Dans une conversation, bouton <strong>+</strong> en bas à gauche, <strong>Plug-ins</strong>, <strong>Connecteurs</strong> : vérifiez que le vôtre est activé. Posez votre question. Si vous avez plusieurs connecteurs, <strong>nommez le vôtre</strong> dans la question.</li>
     </ol>
   </section>
 

@@ -35,17 +35,26 @@ d'accueil).
 Les nombres à la belge (`1 234,50`), les pourcentages et les dates `15/03/2026` sont compris. Un CSV enregistré par
 Excel en « CSV (séparateur : point-virgule) » est relu correctement, accents compris. Maximum 5 Mo par fichier.
 
+## Avant de commencer : coupez la traduction de Chrome
+
+Chrome propose souvent de traduire GitHub et Netlify. **Refusez**, pour ces deux sites. La traduction change aussi
+les noms de vos dépôts et de vos dossiers (« vendor » devient « fournisseur ») et les boutons ne portent plus les
+noms de ce guide. Si la page est déjà traduite : cliquez sur l'icône de traduction dans la barre d'adresse, puis
+**Afficher l'original**.
+
 ## Mettre votre connecteur en ligne, en 6 étapes
 
 ### 1. Faire votre copie du modèle
 
 Sur la page GitHub du modèle, cliquez sur le bouton vert **Use this template**, puis **Create a new repository**.
-Donnez-lui un nom (par exemple `connecteur-achats`). Choisissez **Private** : vos fichiers ne seront visibles
-que par vous sur GitHub. Cliquez sur **Create repository**.
+Donnez-lui un nom (par exemple `connecteur-achats`). **Attention : la visibilité est sur Public par défaut.**
+Dans la liste déroulante, choisissez **Private** : vos fichiers ne seront visibles que par vous sur GitHub.
+Cliquez sur **Create repository**.
 
 ### 2. Remplacer les fichiers d'exemple par les vôtres
 
-Dans votre nouveau dépôt, ouvrez le dossier `donnees`.
+La méthode la plus simple est de le demander à Claude Code (voir « Modifier votre connecteur ensuite »). Sinon,
+à la main, dans votre nouveau dépôt, ouvrez le dossier `donnees`.
 
 - **Ajouter vos fichiers** : bouton **Add file** › **Upload files**, glissez-déposez vos fichiers, puis
   **Commit changes**.
@@ -59,12 +68,18 @@ l'information manque, calculer avec l'outil plutôt que de tête.
 
 ### 3. Le mettre en ligne avec Netlify
 
-Sur [app.netlify.com](https://app.netlify.com) : **Add new project** › **Import an existing project** ›
-**GitHub**. Autorisez Netlify à voir votre dépôt si on vous le demande, choisissez-le, puis cliquez sur
-**Deploy**. Tous les réglages sont déjà dans le fichier `netlify.toml` : il n'y a rien à remplir.
+Sur [app.netlify.com](https://app.netlify.com) :
 
-Après une ou deux minutes, Netlify affiche l'adresse de votre site, du type `https://nom-au-hasard.netlify.app`.
-Vous pouvez la changer dans **Project configuration** › **Change project name**.
+1. Cliquez sur **Add new project**. Une page « Let's create your new project » s'ouvre. Ignorez la zone d'agent IA
+   en haut et **descendez** jusqu'à **Import a Git repository** › **GitHub**.
+2. La première fois, Netlify demande l'accès à GitHub. Choisissez **Only select repositories** et cochez
+   **uniquement** votre copie du modèle.
+3. Choisissez votre dépôt.
+4. Dans le champ **Project name**, tapez le nom voulu : il fera l'adresse de votre site.
+5. Cliquez sur le bouton **Deploy <votre nom>**. Tous les réglages sont déjà dans le fichier `netlify.toml` : il
+   n'y a rien d'autre à remplir.
+
+Après une minute environ, Netlify affiche l'adresse de votre site, du type `https://<votre-nom>.netlify.app`.
 
 ### 4. Copier l'adresse du connecteur
 
@@ -73,9 +88,12 @@ avec un bouton **Copier**, et la liste des fichiers que le connecteur a bien lus
 
 ### 5. L'ajouter dans Claude
 
-Dans Claude : **Paramètres** (ou **Personnaliser**, selon la version) › **Connecteurs** › **Ajouter un connecteur personnalisé**. Donnez un nom, collez
-l'adresse (avec `/mcp` à la fin), validez : il n'y a pas de connexion à fournir. Dans une conversation, bouton
-**+** en bas à gauche › **Connecteurs** : vérifiez que le vôtre est activé.
+Dans Claude : **Paramètres** (ou **Personnaliser**, selon la version) › **Connecteurs** › **Ajouter un connecteur
+personnalisé**. Donnez un nom, collez l'adresse (avec `/mcp` à la fin), validez : il n'y a pas de connexion à
+fournir.
+
+Pour l'utiliser, ouvrez une conversation, puis **+** en bas à gauche › **Plug-ins** › **Connecteurs** : vérifiez
+que le vôtre est activé.
 
 ### 6. L'essayer avec trois questions
 
@@ -83,11 +101,39 @@ l'adresse (avec `/mcp` à la fin), validez : il n'y a pas de connexion à fourni
 2. Un calcul sur un tableau : « Quel est le total des achats 2025 par catégorie de fournisseurs ? »
 3. Une règle dans un document : « À partir de quel montant faut-il trois devis, et qui valide ? Cite ta source. »
 
+**Si vous avez plusieurs connecteurs actifs, nommez le vôtre dans la question** (« Dans mon connecteur
+Achats, que contient… ») : sinon Claude peut hésiter entre eux.
+
 Posez aussi une question dont la réponse n'est **pas** dans vos fichiers : Claude doit vous dire qu'il ne la
 trouve pas, au lieu d'inventer.
 
-**Mettre à jour plus tard** : changez un fichier dans `donnees` sur GitHub. Netlify republie tout seul en une
-minute environ. Rien à refaire dans Claude.
+**Mettre à jour plus tard** : voir la section suivante. Rien à refaire dans Claude.
+
+## Modifier votre connecteur ensuite : demandez à Claude Code
+
+**Claude Code dans le navigateur** (claude.ai/code, inclus dans Claude Pro) est la voie la plus simple : vous
+décrivez en français ce que vous voulez, il modifie votre dépôt.
+
+1. Allez sur **claude.ai/code**. La première fois, connectez GitHub : autorisez l'app Claude **sur votre seule
+   copie** (pas sur tous vos dépôts).
+2. Choisissez votre dépôt et l'environnement **Default**.
+3. Écrivez votre demande en français. Pour donner un fichier à Claude, cliquez sur **+** › **Ajouter des
+   fichiers**.
+4. Quand c'est prêt, demandez **« Créer une PR »** (une proposition de modification).
+5. Sur GitHub, ouvrez cette proposition, cliquez sur **Merge pull request** puis confirmez.
+6. Netlify republie en 30 secondes environ. Vérifiez avec une question dans Claude.
+
+Exemples de demandes :
+
+- « Ajoute le fichier joint dans le dossier `donnees`. »
+- « Transforme ce fichier Excel en CSV propre et ajoute-le dans `donnees`. »
+- « Dans `connecteur.md`, change le nom en "Achats Exemplia" et ajoute une règle : répondre en une phrase puis
+  détailler. »
+- « Supprime les fichiers d'exemple, je garde seulement les miens. »
+- « Crée un fichier `donnees/contrats.csv` avec la liste des contrats et leurs dates de fin. »
+
+**Plan B, sans Claude Code** : sur GitHub, ouvrez le dossier `donnees`, **Add file** › **Upload files**,
+glissez vos fichiers, puis **Commit changes**. Netlify republie en une minute environ.
 
 > **Raccourci (facultatif)** : le bouton ci-dessous fait les étapes 1 et 3 d'un coup (il crée votre copie sur
 > GitHub et la met en ligne sur Netlify). Il faut ensuite remplacer les fichiers comme à l'étape 2.
