@@ -3,6 +3,7 @@
  * liens ouverts par Claude, en-tête de marque, pied, tableau.
  */
 import type { App } from '@modelcontextprotocol/ext-apps'
+import { deuxDecimales, enMontant, NOMBRE } from './nombres.js'
 
 /** Réglages posés dans la page par scripts/generer-widget.mjs (depuis theme/theme.json). */
 export interface Theme {
@@ -71,14 +72,16 @@ export function pied(misAJour?: string) {
   }
 }
 
-const NOMBRE = /^[-+]?\d[\d\s  ]*([.,]\d+)?\s?(%|€|EUR)?$/
+/** Lignes affichées au plus dans un tableau du widget : au-delà, une mention « N autres lignes non affichées ». */
+export const MAX_LIGNES = 25
 
-/** Un tableau dans un cadre qui défile ; colonnes de nombres alignées à droite. */
+/** Un tableau (défilement horizontal seulement) ; nombres alignés à droite, montants à deux décimales. */
 export function tableau(entetes: string[], lignes: string[][], avecRepere: boolean): HTMLDivElement {
   const numerique = entetes.map((_, j) => {
     const vals = lignes.map((l) => (l[j] ?? '').trim()).filter(Boolean)
     return vals.length > 0 && vals.every((v) => NOMBRE.test(v))
   })
+  const montant = entetes.map((t, j) => !(avecRepere && j === 0) && enMontant(t, lignes.map((l) => l[j] ?? '')))
   const table = el('table')
   const tr = el('tr')
   entetes.forEach((t, j) => tr.append(el('th', numerique[j] && !(avecRepere && j === 0) ? 'num' : '', t)))
@@ -87,7 +90,10 @@ export function tableau(entetes: string[], lignes: string[][], avecRepere: boole
   const corps = el('tbody')
   for (const l of lignes) {
     const r = el('tr')
-    entetes.forEach((_, j) => r.append(el('td', avecRepere && j === 0 ? 'repere' : numerique[j] ? 'num' : '', l[j] ?? '')))
+    entetes.forEach((_, j) => {
+      const v = l[j] ?? ''
+      r.append(el('td', avecRepere && j === 0 ? 'repere' : numerique[j] ? 'num' : '', montant[j] ? deuxDecimales(v) : v))
+    })
     corps.append(r)
   }
   table.append(corps)

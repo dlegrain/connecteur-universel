@@ -65,9 +65,10 @@ mark { background: var(--surligne); color: inherit; border-radius: 3px; padding:
 .chiffre { border: 1px solid var(--ligne); border-radius: 10px; padding: 10px 14px; background: var(--doux); }
 .chiffre .libelle { color: var(--muet); font-size: 12.5px; }
 .chiffre .valeur { color: var(--principal-texte); font-size: 24px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.defile { overflow: auto; max-height: 460px; border: 1px solid var(--ligne); border-radius: 10px; }
+/* Pas de hauteur maximale : un cadre qui défile en hauteur cacherait des lignes dans Claude ; le widget annonce sa hauteur réelle. */
+.defile { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--ligne); border-radius: 10px; }
 table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 13px; }
-th { position: sticky; top: 0; z-index: 1; background: var(--principal); color: var(--sur-principal); text-align: left; font-weight: 600; font-size: 12.5px; padding: 7px 10px; white-space: nowrap; }
+th { background: var(--principal); color: var(--sur-principal); text-align: left; font-weight: 600; font-size: 12.5px; padding: 7px 10px; white-space: nowrap; }
 td { padding: 6px 10px; border-top: 1px solid var(--ligne); vertical-align: top; max-width: 300px; }
 tbody tr:nth-child(even) td { background: var(--doux); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

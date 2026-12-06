@@ -1,7 +1,8 @@
 /** Le rendu de chaque vue : sommaire (cartes), chercher (extraits surlignés), tableau (chiffres et lignes), document. */
 import type { VueChercher, VueDocument, VueSommaire, VueTableau } from '../lib/vues.js'
-import { el, pluriel, tableau } from './dom.js'
+import { el, MAX_LIGNES, pluriel, tableau } from './dom.js'
 import { markdown } from './markdown.js'
+import { chiffre, ensemble } from './nombres.js'
 
 export function rendreSommaire(v: VueSommaire, cible: HTMLElement) {
   if (v.description) cible.append(el('p', 'intro', v.description))
@@ -73,20 +74,22 @@ export function rendreTableau(v: VueTableau, cible: HTMLElement) {
     const g = el('div', 'chiffres')
     for (const c of v.chiffres) {
       const d = el('div', 'chiffre')
-      d.append(el('div', 'libelle', c.libelle), el('div', 'valeur', c.valeur))
+      d.append(el('div', 'libelle', c.libelle), el('div', 'valeur', chiffre(c.libelle, c.valeur)))
       g.append(d)
     }
     cible.append(g)
   }
   if (v.groupes) {
-    cible.append(tableau(v.groupes.entetes, v.groupes.lignes, false))
-    if (v.groupes.reste) cible.append(el('p', 'note', `${pluriel(v.groupes.reste, 'autre groupe')} non affiché${v.groupes.reste > 1 ? 's' : ''}.`))
-    cible.append(el('p', 'ensemble', `Ensemble : ${v.groupes.ensemble}`))
+    const reste = v.groupes.reste + Math.max(0, v.groupes.lignes.length - MAX_LIGNES)
+    cible.append(tableau(v.groupes.entetes, v.groupes.lignes.slice(0, MAX_LIGNES), false))
+    if (reste) cible.append(el('p', 'note', `${pluriel(reste, 'autre groupe')} non affiché${reste > 1 ? 's' : ''}.`))
+    cible.append(el('p', 'ensemble', `Ensemble : ${ensemble(v.groupes.ensemble)}`))
   }
   if (v.lignes) {
     if (v.chiffres || v.groupes) cible.append(el('h2', 'partie', 'Les lignes concernées'))
-    cible.append(tableau(v.lignes.entetes, v.lignes.lignes, true))
-    if (v.lignes.reste) cible.append(el('p', 'note', `${pluriel(v.lignes.reste, 'autre ligne')} non affichée${v.lignes.reste > 1 ? 's' : ''}.`))
+    const reste = v.lignes.reste + Math.max(0, v.lignes.lignes.length - MAX_LIGNES)
+    cible.append(tableau(v.lignes.entetes, v.lignes.lignes.slice(0, MAX_LIGNES), true))
+    if (reste) cible.append(el('p', 'note', `${pluriel(reste, 'autre ligne')} non affichée${reste > 1 ? 's' : ''}.`))
   }
   if (!v.lignes && !v.chiffres?.length && !v.groupes) cible.append(el('p', 'vide', 'Aucune ligne ne correspond.'))
   if (v.notes?.length) cible.append(el('p', 'note', `À noter : ${v.notes.join(' ; ')}.`))
